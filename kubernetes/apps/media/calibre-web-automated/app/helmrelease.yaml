@@ -80,6 +80,10 @@ spec:
         globalMounts:
           - path: /source
             readOnly: true
+      export:
+        existingClaim: ebook-cleanup-export
+        globalMounts:
+          - path: /export
     route:
       app:
         annotations:
