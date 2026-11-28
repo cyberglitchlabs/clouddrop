@@ -10,4 +10,5 @@ resources:
   - ./storageclass.yaml
   - ./pvc-data.yaml
   - ./pv-books-ro.yaml
+  - ./pv-ebooks-export.yaml
   - ./helmrelease.yaml
