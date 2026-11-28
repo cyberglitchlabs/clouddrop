@@ -12,7 +12,6 @@ resources:
   - ./beets/ks.yaml
   - ./bindery/ks.yaml
   - ./booklore/ks.yaml
-  - ./calibre-web-automated/ks.yaml
   - ./immich/ks.yaml
   - ./jellyfin/ks.yaml
   - ./jellystat/ks.yaml
