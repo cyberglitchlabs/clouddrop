@@ -57,9 +57,11 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 512Mi
+                memory: 1Gi
               limits:
-                memory: 3Gi
+                # A full library scan of ~21.5k tracks OOM-killed the pod at 3Gi
+                # (2026-11-29); a fresh pod peaks near 1.2Gi, a long-running one 2.5Gi+.
+                memory: 6Gi
     defaultPodOptions:
       # Heavy SMB library access; skully wedges its CIFS mounts under load. The old
       # hostPath volume pinned this to bolty, the Longhorn volume does not.
