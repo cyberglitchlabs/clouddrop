@@ -6,6 +6,8 @@ metadata:
   name: soulsync
 spec:
   interval: 1h
+  # The first start of a new SoulSync version can migrate a 1.5Gi database.
+  timeout: 20m
   chartRef:
     kind: OCIRepository
     name: bjw-s-app-template
@@ -29,9 +31,23 @@ spec:
               FLASK_ENV: production
               PYTHONPATH: /app
               SOULSYNC_CONFIG_PATH: /config/config.json
-              GUNICORN_CMD_ARGS: "--workers=2 --threads=24 --forwarded-allow-ips=*"
+              # One worker: with two, 3.7.2 workers raced to migrate the database at startup
+              # ("database is locked") and the app crash-looped (2026-12-06).
+              GUNICORN_CMD_ARGS: "--workers=1 --threads=24 --forwarded-allow-ips=*"
               PREFERRED_URL_SCHEME: https
             probes:
+              # Up to 15 minutes for a start-up database migration before the
+              # liveness and readiness probes begin.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8008
+                  periodSeconds: 10
+                  timeoutSeconds: 10
+                  failureThreshold: 90
               liveness:
                 enabled: true
                 custom: true
