@@ -11,7 +11,7 @@ resources:
   - ./bazarr/ks.yaml
   - ./beets/ks.yaml
   - ./bindery/ks.yaml
-  - ./booklore/ks.yaml
+  - ./grimmory/ks.yaml
   - ./immich/ks.yaml
   - ./jellyfin/ks.yaml
   - ./jellystat/ks.yaml

@@ -3,7 +3,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: booklore-mariadb
+  name: grimmory-mariadb
   namespace: media
 spec:
   ports:
@@ -11,12 +11,12 @@ spec:
       port: 3306
       targetPort: 3306
   selector:
-    app: booklore-mariadb
+    app: grimmory-mariadb
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: booklore-mariadb
+  name: grimmory-mariadb
   namespace: media
 spec:
   replicas: 1
@@ -24,11 +24,11 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: booklore-mariadb
+      app: grimmory-mariadb
   template:
     metadata:
       labels:
-        app: booklore-mariadb
+        app: grimmory-mariadb
     spec:
       securityContext:
         runAsUser: 999
@@ -41,18 +41,18 @@ spec:
             - name: MARIADB_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: booklore-secret
+                  name: grimmory-secret
                   key: mariadb-root-password
             - name: MARIADB_DATABASE
-              value: booklore
+              value: grimmory
             - name: MARIADB_STARTUP_TIMEOUT
               value: "900"
             - name: MARIADB_USER
-              value: booklore
+              value: grimmory
             - name: MARIADB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: booklore-secret
+                  name: grimmory-secret
                   key: mariadb-password
             # Enable verbose logging and optimize for NFS
             - name: MARIADB_INITDB_SKIP_TZINFO
@@ -65,6 +65,7 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/mysql
+              subPath: db
             - name: config-volume
               mountPath: /etc/mysql/conf.d/z-custom.cnf
               subPath: my.cnf
@@ -99,7 +100,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: booklore-mariadb-v2
+            claimName: grimmory-mariadb-data
         - name: config-volume
           configMap:
-            name: mariadb-config
+            name: grimmory-mariadb-config

@@ -97,8 +97,8 @@
           type: audiobookshelf
           url: http://audiobookshelf.media.svc.cluster.local:80
           key: "{{HOMEPAGE_VAR_AUDIOBOOKSHELF_API_KEY}}"
-    - BookLore:
-        icon: booklore.png
+    - Grimmory:
+        icon: mdi-book-open-page-variant-#FFFFFF
         href: https://ebooks.${SECRET_DOMAIN}
         description: Ebook library
         siteMonitor: https://ebooks.${SECRET_DOMAIN}

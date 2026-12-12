@@ -2,12 +2,12 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: booklore-mariadb-v2
+  name: grimmory-data
   namespace: media
 spec:
   accessModes:
     - ReadWriteOnce
+  storageClassName: longhorn
   resources:
     requests:
-      storage: 10Gi
-  storageClassName: qnap-nfs-db
+      storage: 5Gi
