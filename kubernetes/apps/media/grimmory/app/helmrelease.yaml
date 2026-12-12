@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: booklore
+  name: grimmory
   namespace: media
 spec:
   interval: 1h
@@ -13,10 +13,10 @@ spec:
     namespace: flux-system
   values:
     controllers:
-      booklore:
+      grimmory:
         strategy: Recreate
         containers:
-          booklore:
+          grimmory:
             image:
               repository: grimmory/grimmory
               tag: v3.6.0
@@ -24,19 +24,18 @@ spec:
               TZ: America/Chicago
               USER_ID: "568"
               GROUP_ID: "568"
-              BOOKLORE_PORT: 6060
               # Keeps Grimmory from moving, renaming or rewriting files on the SMB share
               DISK_TYPE: NETWORK
               DATABASE_URL:
                 valueFrom:
                   secretKeyRef:
-                    name: booklore-secret
+                    name: grimmory-secret
                     key: DATABASE_URL
-              DATABASE_USERNAME: booklore
+              DATABASE_USERNAME: grimmory
               DATABASE_PASSWORD:
                 valueFrom:
                   secretKeyRef:
-                    name: booklore-secret
+                    name: grimmory-secret
                     key: mariadb-password
             probes:
               liveness:
@@ -88,7 +87,7 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
     service:
       app:
-        controller: booklore
+        controller: grimmory
         ports:
           http:
             port: 6060
@@ -103,18 +102,18 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: booklore-data
+        existingClaim: grimmory-data
         globalMounts:
           - path: /app/data
       books:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: booklore-books-smb
+        existingClaim: grimmory-books-smb
         globalMounts:
           - path: /books
             subPath: ebooks
           - path: /bookdrop
-            subPath: booklore/inbox
+            subPath: grimmory/inbox
 
     route:
       app:

@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: booklore-mariadb-data
+  name: grimmory-mariadb-data
   namespace: media
 spec:
   accessModes:

@@ -3,7 +3,7 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: booklore-books-smb
+  name: grimmory-books-smb
 spec:
   capacity:
     storage: 1Ti
@@ -25,7 +25,7 @@ spec:
   csi:
     driver: smb.csi.k8s.io
     readOnly: false
-    volumeHandle: booklore-books-smb
+    volumeHandle: grimmory-books-smb
     volumeAttributes:
       source: //192.168.100.180/Media
     nodeStageSecretRef:

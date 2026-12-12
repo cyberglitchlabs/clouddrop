@@ -3,12 +3,13 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: booklore-config-nfs
+  name: grimmory-books-smb
   namespace: media
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: qnap-nfs
+  storageClassName: ""
   resources:
     requests:
-      storage: 10Gi
+      storage: 1Ti
+  volumeName: grimmory-books-smb
