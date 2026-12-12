@@ -7,6 +7,8 @@ components:
 resources:
   - ./secret.sops.yaml
   - ./pvc-mariadb-v2.yaml
+  - ./pvc-mariadb-data.yaml
+  - ./pvc-data.yaml
   - ./mariadb-deployment.yaml
   - ./mariadb-configmap.yaml
   - ./pvc-nfs.yaml

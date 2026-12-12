@@ -11,9 +11,6 @@ spec:
     kind: OCIRepository
     name: bjw-s-app-template
     namespace: flux-system
-  dependsOn:
-    - name: cloudflare-tunnel
-      namespace: network
   values:
     controllers:
       booklore:
@@ -22,14 +19,14 @@ spec:
           booklore:
             image:
               repository: grimmory/grimmory
-              tag: v3.5.1
+              tag: v3.6.0
             env:
               TZ: America/Chicago
               USER_ID: "568"
               GROUP_ID: "568"
               BOOKLORE_PORT: 6060
-              ROOT_LOG_LEVEL: "DEBUG"
-              LOG_LEVEL: "DEBUG"
+              # Keeps Grimmory from moving, renaming or rewriting files on the SMB share
+              DISK_TYPE: NETWORK
               DATABASE_URL:
                 valueFrom:
                   secretKeyRef:
@@ -74,8 +71,15 @@ spec:
               limits:
                 memory: 2048Mi
     defaultPodOptions:
-      nodeSelector:
-        kubernetes.io/hostname: skully
+      # skully wedges SMB mounts under load
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["skully"]
       securityContext:
         runAsNonRoot: false
         runAsUser: 0
@@ -99,7 +103,7 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: booklore-config-nfs
+        existingClaim: booklore-data
         globalMounts:
           - path: /app/data
       books:
@@ -107,15 +111,18 @@ spec:
         type: persistentVolumeClaim
         existingClaim: booklore-books-smb
         globalMounts:
-          - path: /media
+          - path: /books
+            subPath: ebooks
           - path: /bookdrop
             subPath: booklore/inbox
 
     route:
       app:
+        annotations:
+          external-dns.kubernetes.io/cloudflare-proxied: "false"
         hostnames: ["ebooks.${SECRET_DOMAIN}"]
         parentRefs:
-          - name: external
+          - name: internal
             namespace: kube-system
             sectionName: https
         rules:

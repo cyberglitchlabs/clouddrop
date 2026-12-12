@@ -65,6 +65,7 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/mysql
+              subPath: db
             - name: config-volume
               mountPath: /etc/mysql/conf.d/z-custom.cnf
               subPath: my.cnf
@@ -99,7 +100,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: booklore-mariadb-v2
+            claimName: booklore-mariadb-data
         - name: config-volume
           configMap:
             name: mariadb-config
