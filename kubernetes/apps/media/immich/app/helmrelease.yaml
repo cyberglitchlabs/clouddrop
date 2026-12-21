@@ -14,34 +14,6 @@ spec:
     - name: cloudflare-tunnel
       namespace: network
   values:
-    controllers:
-      main:
-        containers:
-          main:
-            image:
-              repository: ghcr.io/immich-app/immich-server
-              tag: v4.0.0
-            env:
-              # Redis connection
-              REDIS_HOSTNAME: immich-valkey
-              # Machine learning URL
-              IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
-              # Database connection (using CNPG with VectorChord)
-              DB_VECTOR_EXTENSION: vectorchord
-              DB_HOSTNAME: immich-postgres-rw
-              DB_PORT: "5432"
-              DB_DATABASE_NAME: app
-              DB_USERNAME:
-                valueFrom:
-                  secretKeyRef:
-                    name: immich-postgres-app
-                    key: username
-              DB_PASSWORD:
-                valueFrom:
-                  secretKeyRef:
-                    name: immich-postgres-app
-                    key: password
-
     immich:
       metrics:
         enabled: true
@@ -74,6 +46,25 @@ spec:
         main:
           containers:
             main:
+              image:
+                repository: ghcr.io/immich-app/immich-server
+                tag: v4.0.0
+              env:
+                # Database connection (using CNPG with VectorChord)
+                DB_VECTOR_EXTENSION: vectorchord
+                DB_HOSTNAME: immich-postgres-rw
+                DB_PORT: "5432"
+                DB_DATABASE_NAME: app
+                DB_USERNAME:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-postgres-app
+                      key: username
+                DB_PASSWORD:
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-postgres-app
+                      key: password
               resources:
                 requests:
                   cpu: 100m
@@ -85,6 +76,20 @@ spec:
           existingClaim: immich-photos
           globalMounts:
             - path: /usr/src/app/upload
+      # Gateway API HTTPRoute for external access
+      route:
+        main:
+          enabled: true
+          parentRefs:
+            - name: external
+              namespace: kube-system
+              sectionName: https
+          hostnames:
+            - immich.${SECRET_DOMAIN}
+          rules:
+            - backendRefs:
+                - name: immich-server
+                  port: 2283
 
     # Machine learning component with NVIDIA GPU
     machine-learning:
@@ -114,18 +119,3 @@ spec:
           storageClass: qnap-nfs
           size: 10Gi
           accessMode: ReadWriteOnce
-
-    # Gateway API HTTPRoute for external access
-    route:
-      main:
-        enabled: true
-        parentRefs:
-          - name: external
-            namespace: kube-system
-            sectionName: https
-        hostnames:
-          - immich.${SECRET_DOMAIN}
-        rules:
-          - backendRefs:
-              - name: immich-server
-                port: 2283
