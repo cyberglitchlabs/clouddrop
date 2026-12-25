@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: games
 components:
   - ../../../../components/helmrelease-defaults
+  - ../../../../components/helmrelease-no-rollback
 resources:
   - postgres-superuser-secret.sops.yaml
   - postgres-cluster.yaml

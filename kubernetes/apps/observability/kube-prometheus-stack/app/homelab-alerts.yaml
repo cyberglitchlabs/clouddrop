@@ -125,23 +125,31 @@ spec:
     - name: flux
       interval: 1m
       rules:
+        # Built on gotk_resource_info from kube-state-metrics. The max by() keeps
+        # the timer running while a failed upgrade changes revision.
         - alert: FluxReconciliationFailure
-          expr: gotk_reconcile_condition{type="Ready",status="False"} == 1
-          for: 10m
+          expr: |-
+            max by (customresource_kind, exported_namespace, name) (
+              gotk_resource_info{ready=~"False|Unknown", suspended!="true"}
+            ) == 1
+          for: 15m
           labels:
             severity: warning
           annotations:
-            summary: "Flux {{ $labels.kind }}/{{ $labels.name }} reconciliation failing"
-            description: "Flux {{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has been failing reconciliation for more than 10 minutes"
+            summary: "Flux {{ $labels.customresource_kind }}/{{ $labels.name }} is not ready"
+            description: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has not been ready for more than 15 minutes"
 
         - alert: FluxSuspendedResource
-          expr: gotk_suspend_status == 1
+          expr: |-
+            max by (customresource_kind, exported_namespace, name) (
+              gotk_resource_info{suspended="true"}
+            ) == 1
           for: 1h
           labels:
             severity: info
           annotations:
-            summary: "Flux {{ $labels.kind }}/{{ $labels.name }} is suspended"
-            description: "Flux {{ $labels.kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has been suspended for more than 1 hour"
+            summary: "Flux {{ $labels.customresource_kind }}/{{ $labels.name }} is suspended"
+            description: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} has been suspended for more than 1 hour"
 
     # Storage Alerts
     - name: storage

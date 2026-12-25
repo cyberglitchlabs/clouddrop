@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: home
 components:
   - ../../../../components/helmrelease-defaults
+  - ../../../../components/helmrelease-no-rollback
 resources:
   - ./postgres-cluster.yaml
   - ./secret.sops.yaml
