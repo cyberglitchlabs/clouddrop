@@ -73,6 +73,17 @@ spec:
         ports:
           http:
             port: 8080
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: http
+            path: /metrics
+            interval: 1m
+            authorization:
+              type: Bearer
+              credentials:
+                name: patina-secret
+                key: PATINA_ADMIN_TOKEN
     persistence:
       data:
         type: persistentVolumeClaim
