@@ -121,6 +121,23 @@ spec:
             summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} critically full"
             description: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has only {{ $value | humanizePercentage }} available space (< 10Gi absolute)"
 
+        # Replaces the chart's rule, which fires at any shortfall. By decision
+        # (2026-12-25) the cluster need not fit in memory without its largest
+        # node; the shortfall was about 8Gi then, so warn only on real growth.
+        - alert: KubeMemoryOvercommit
+          expr: |-
+            sum(namespace_memory:kube_pod_container_resource_requests:sum)
+            - (
+              sum(kube_node_status_allocatable{job="kube-state-metrics", resource="memory"})
+              - max(kube_node_status_allocatable{job="kube-state-metrics", resource="memory"})
+            ) > 12 * 1024 * 1024 * 1024
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Cluster memory requests have grown well past what survives a node loss"
+            description: "Without the largest node, memory requests would exceed capacity by {{ $value | humanize1024 }}B (accepted: up to 12GiB)"
+
     # Flux GitOps Alerts
     - name: flux
       interval: 1m
