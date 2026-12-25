@@ -111,6 +111,9 @@ spec:
       app:
         annotations:
           external-dns.kubernetes.io/cloudflare-proxied: "false"
+          # / redirects to plain http, which the internal gateway does not serve
+          gatus.home-operations.com/endpoint: |-
+            path: /ping
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
         parentRefs:
           - name: internal
