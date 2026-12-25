@@ -26,6 +26,9 @@ spec:
   values:
     operator:
       defaultRuntime: containerd
+      resources:
+        requests:
+          cpu: 25m
 
     # Talos provides drivers and toolkit via system extensions
     driver:

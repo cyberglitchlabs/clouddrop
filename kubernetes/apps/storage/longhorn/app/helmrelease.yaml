@@ -46,6 +46,10 @@ spec:
       # Only applies to auto-created disks; disks added by hand need
       # spec.disks.<id>.storageReserved set explicitly (see runbook).
       storageReservedPercentageForDefaultDisk: 30
+      # Percent of each node's CPU reserved per instance-manager pod (default 12).
+      # Upgrades run old and new instance-managers side by side, doubling this.
+      # Applies to a pod only once it has no running engines or replicas.
+      guaranteedInstanceManagerCPU: '{"v1":"6","v2":"6"}'
       # Eviction policies would hang with only two storage nodes.
       nodeDrainPolicy: block-if-contains-last-replica
     defaultBackupStore:
