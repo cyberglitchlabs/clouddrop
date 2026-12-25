@@ -8,6 +8,7 @@ metadata:
     external-dns.kubernetes.io/cloudflare-proxied: "false"
     gatus.home-operations.com/endpoint: |-
       group: security
+      path: /metrics
       conditions:
         - "[STATUS] == 200"
 spec:

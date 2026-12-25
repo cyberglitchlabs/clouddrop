@@ -115,6 +115,10 @@ spec:
           - path: /cache
     route:
       app:
+        annotations:
+          # Without this Gatus probes /metrics, the first path below, which is blocked
+          gatus.home-operations.com/endpoint: |-
+            path: /health
         hostnames: ["{{ .Release.Name }}.${SECRET_DOMAIN}"]
         parentRefs:
           - name: external
