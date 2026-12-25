@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/cyberglitchlabs/patina
-              tag: sha-0067486
+              tag: 0.1.3
             env:
               PATINA_CONFIG: /etc/patina/patina.toml
               TZ: America/Chicago
