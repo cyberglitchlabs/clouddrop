@@ -12,6 +12,7 @@ spec:
     spec:
       backoffLimit: 1
       activeDeadlineSeconds: 1800
+      ttlSecondsAfterFinished: 604800                    # a failed Job keeps KubeJobFailed firing until it is gone
       template:
         spec:
           restartPolicy: Never
@@ -30,24 +31,33 @@ spec:
               command: ["python3","-c"]
               args:
                 - |
-                  import sqlite3, os, time, glob
-                  src, dst, keep = "/data", "/backups", 7
+                  import sqlite3, os, shutil, time, glob
+                  src, work, dst, keep = "/data", "/work", "/backups", 7
                   os.makedirs(dst, exist_ok=True)
                   stamp = time.strftime("%Y%m%d")
                   for name in ("music_library.db", "video_library.db", "audiobooks.db"):
                       p = os.path.join(src, name)
                       if not os.path.exists(p): continue
-                      out = os.path.join(dst, f"{name}.{stamp}.tmp")
-                      a = sqlite3.connect(p, timeout=60); b = sqlite3.connect(out)   # backup API only reads the source
+                      # Copy and check on local disk: integrity_check over NFS took 20+ minutes
+                      local = os.path.join(work, name)
+                      a = sqlite3.connect(p, timeout=60); b = sqlite3.connect(local)   # backup API only reads the source
                       a.backup(b); b.close(); a.close()
-                      c = sqlite3.connect(out); ok = c.execute("PRAGMA integrity_check").fetchone()[0]; c.close()
-                      if ok != "ok": os.remove(out); raise SystemExit(f"{name}: integrity_check {ok}")
+                      c = sqlite3.connect(local); ok = c.execute("PRAGMA integrity_check").fetchone()[0]; c.close()
+                      if ok != "ok": raise SystemExit(f"{name}: integrity_check {ok}")
+                      print("checked", name, flush=True)
+                      out = os.path.join(dst, f"{name}.{stamp}.tmp")
+                      with open(local, "rb") as i, open(out, "wb") as o:
+                          shutil.copyfileobj(i, o, 1 << 20); o.flush(); os.fsync(o.fileno())
+                      if os.path.getsize(out) != os.path.getsize(local): raise SystemExit(f"{name}: short copy")
                       os.replace(out, os.path.join(dst, f"{name}.{stamp}.bak"))
+                      os.remove(local)
                       for old in sorted(glob.glob(os.path.join(dst, f"{name}.*.bak")))[:-keep]: os.remove(old)
-                      print("backed up", name)
+                      print("backed up", name, flush=True)
               volumeMounts:
                 - { name: data, mountPath: /data }          # RW: WAL read needs the -shm file
+                - { name: work, mountPath: /work }
                 - { name: backups, mountPath: /backups, subPath: db-backups }
           volumes:
             - { name: data, persistentVolumeClaim: { claimName: soulsync-data } }
+            - { name: work, emptyDir: {} }
             - { name: backups, persistentVolumeClaim: { claimName: soulsync-config-nfs-v2 } }

@@ -14,7 +14,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: 14400     # 4h hard stop
+      activeDeadlineSeconds: 28800     # 8h hard stop; a nightly run takes 3-4h
       ttlSecondsAfterFinished: 604800
       template:
         spec:
