@@ -146,7 +146,7 @@ spec:
             # CPU only. Deliberately no nvidia.com/gpu request.
             resources:
               requests:
-                cpu: 100m
+                cpu: 25m
                 memory: 512Mi
               limits:
                 memory: 1Gi

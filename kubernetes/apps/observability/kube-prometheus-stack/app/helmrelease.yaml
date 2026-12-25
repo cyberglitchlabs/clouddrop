@@ -25,6 +25,8 @@ spec:
 
     defaultRules:
       disabled:
+        # Replaced by the higher limit in homelab-alerts.yaml.
+        KubeMemoryOvercommit: true
         KubePersistentVolumeFillingUp: true
         KubePersistentVolumeInodesFillingUp: true
         Watchdog: true

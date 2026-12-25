@@ -56,7 +56,7 @@ spec:
                     port: 10902
             resources:
               requests:
-                cpu: 100m
+                cpu: 25m
               limits:
                 memory: 1Gi
             securityContext:
