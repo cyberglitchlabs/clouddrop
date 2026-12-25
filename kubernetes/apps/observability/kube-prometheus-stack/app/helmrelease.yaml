@@ -176,7 +176,7 @@ spec:
                   customresource_version: v1
               - groupVersionKind:
                   group: source.toolkit.fluxcd.io
-                  version: v1beta2
+                  version: v1
                   kind: Bucket
                 metricNamePrefix: gotk
                 metrics:
@@ -195,10 +195,10 @@ spec:
                 commonLabels:
                   customresource_group: source.toolkit.fluxcd.io
                   customresource_kind: Bucket
-                  customresource_version: v1beta2
+                  customresource_version: v1
               - groupVersionKind:
                   group: source.toolkit.fluxcd.io
-                  version: v1beta2
+                  version: v1
                   kind: OCIRepository
                 metricNamePrefix: gotk
                 metrics:
@@ -217,7 +217,7 @@ spec:
                 commonLabels:
                   customresource_group: source.toolkit.fluxcd.io
                   customresource_kind: OCIRepository
-                  customresource_version: v1beta2
+                  customresource_version: v1
               - groupVersionKind:
                   group: kustomize.toolkit.fluxcd.io
                   version: v1

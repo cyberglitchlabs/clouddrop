@@ -10,6 +10,8 @@ spec:
     kind: OCIRepository
     name: bjw-s-app-template
     namespace: flux-system
+  test:
+    enable: true
   values:
     serviceAccount:
       homepage: {}
@@ -70,6 +72,32 @@ spec:
                 memory: 128Mi
               limits:
                 memory: 512Mi
+      # Run by Flux after each install or upgrade. A failure rolls Homepage back.
+      test:
+        type: job
+        annotations:
+          helm.sh/hook: test
+          helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+        job:
+          backoffLimit: 3
+        pod:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+        containers:
+          app:
+            image:
+              repository: docker.io/library/busybox
+              tag: 1.38.0
+            command:
+              - wget
+              - -qO/dev/null
+              - -T10
+              - "--header=Host: localhost:3000"
+              - http://homepage.home.svc.cluster.local:3000/api/services
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
     defaultPodOptions:
       automountServiceAccountToken: true
       securityContext:

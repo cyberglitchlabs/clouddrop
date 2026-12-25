@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# For apps with a database. Rolling back could run old code against data the new
+# version already migrated, so a failed upgrade stays put and alerts instead.
+# List this after helmrelease-defaults so that it wins.
+patches:
+  - patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: not-used
+      spec:
+        upgrade:
+          cleanupOnFail: false
+          remediation:
+            retries: 0
+            remediateLastFailure: false
+    target:
+      group: helm.toolkit.fluxcd.io
+      kind: HelmRelease

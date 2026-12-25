@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: home
 components:
   - ../../../../components/helmrelease-defaults
+  - ../../../../components/helmrelease-no-rollback
 resources:
   - ./pvc-config-longhorn.yaml
   - ./helmrelease.yaml
