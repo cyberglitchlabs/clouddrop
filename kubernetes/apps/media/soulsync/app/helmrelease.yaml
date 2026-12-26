@@ -22,7 +22,7 @@ spec:
           app:
             image:
               repository: boulderbadgedad/soulsync
-              tag: "3.7.4"
+              tag: "3.7.5"
             env:
               TZ: America/Chicago
               PUID: 568
