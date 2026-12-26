@@ -19,7 +19,7 @@ spec:
           grimmory:
             image:
               repository: grimmory/grimmory
-              tag: v3.6.0
+              tag: v3.7.0
             env:
               TZ: America/Chicago
               USER_ID: "568"
