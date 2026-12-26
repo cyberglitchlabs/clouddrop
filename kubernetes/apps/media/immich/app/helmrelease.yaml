@@ -48,7 +48,7 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-server
-                tag: v4.0.0
+                tag: v4.0.1
               env:
                 # Database connection (using CNPG with VectorChord)
                 DB_VECTOR_EXTENSION: vectorchord
@@ -101,7 +101,7 @@ spec:
             main:
               image:
                 repository: ghcr.io/immich-app/immich-machine-learning
-                tag: v4.0.0-cuda
+                tag: v4.0.1-cuda
               resources:
                 requests:
                   cpu: 100m
